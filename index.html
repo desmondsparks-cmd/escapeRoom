@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <title>maze</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <img
+      src="images/chromebook.png"
+      id="book"
+      class="chromebook clickable"
+      onclick="chromeGo()"
+    />
+    <div class="modal center-content" id="myModal">
+      <span class="close" onclick="modalClose()">&times;</span>
+      <h2>
+        Oh no! You forgot to cancel your SmartPass! Daramola knows you're out
+        there. Go find the office Chromebook and cancel your SmartPass before
+        Principal Daramola catches you! (Hint: The office Chromebook is NOT at
+        the office)
+      </h2>
+      <p>(Use on-screen arrows or WASD keys to move around the map)</p>
+    </div>
+    <div class="modal center-content" id="modalGo" style="display: none">
+      <span class="close" onclick="modalCloseGo()">&times;</span>
+      <h2>
+        Good job! You ended your SmartPass! Now go hide from Daramola in one of
+        the empty rooms (highlighted on the map) and go down the stairs while
+        he's distracted.
+      </h2>
+    </div>
+    <div class="modal center-content" id="timerEnd" style="display: none">
+      <span class="close" onclick="timerNo()">&times;</span>
+      <h2>
+        Oh no! Your SmartPass is OVERTIME! Daramola's moving even faster to get
+        you and punish you for being out of class for too long!
+      </h2>
+      <div id="gameOver">
+        <h1>GAME OVER</h1>
+        <p>You were caught.</p>
+
+        <button onclick="location.reload()">Try Again</button>
+      </div>
+    </div>
+    <div class="col2 mleft-content">
+      <img
+        src="images/arrow.png"
+        class="arr clickable"
+        id="leftArrow"
+        onclick="turnLeft()"
+      />
+    </div>
+    <div class="col1">
+      <div class="mrow top-content">
+        <img
+          src="images/arrow.png"
+          class="arr clickable"
+          id="upArrow"
+          onclick="moveForward()"
+        />
+      </div>
+      <div class="mrow btm-content">
+        <img
+          src="images/arrow.png"
+          class="arr clickable"
+          id="downArrow"
+          onclick="moveBackward()"
+        />
+      </div>
+    </div>
+    <div class="col2">
+      <div class="rrow1 center-content" id="minimap">
+        <div id="mapContainer">
+          <img src="images/map.png" id="mapImage" class="map" />
+          <img id="playerIcon" src="images/player.png" />
+          <img id="enemyIcon" src="images/daramola.png" />
+        </div>
+      </div>
+      <div class="rrow2 corner-content">
+        <img
+          src="images/arrow.png"
+          class="arr clickable"
+          id="rightArrow"
+          onclick="turnRight()"
+        />
+      </div>
+    </div>
+    <script src="script.js"></script>
+    <script defer src="music.js" data-tracks="Sounds/nice-to-meet-you-roach.mp3, Sounds/new-fade.mp3"></script>
+    <script src="timer.js"></script>
+    <script src="preload.js"></script>
+    <script src="chase.js"></script>
+  </body>
+</html>
