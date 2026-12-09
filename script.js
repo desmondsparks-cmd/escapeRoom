@@ -2,9 +2,6 @@
 var currentLocation = "STL";
 var currentDirection = 0;
 var doorsOpen = false;
-var hasHidden = false;
-var visitedHidingRooms = new Set();
-var distractedRooms = new Set();
 var hidingRooms = ["REGE", "REGD", "DODE", "DODD"];
 var stairsImage = "images/bgimg/St7.png"; // Change if needed.
 var chromebook;
@@ -165,11 +162,6 @@ function moveForward() {
 
   currentLocation = nextLocation;
 
-  // Register any hiding room the player enters
-  if (roomOf(currentLocation)) {
-    visitedHidingRooms.add(roomOf(currentLocation));
-  }
-
   updateBackground();
 }
 
@@ -203,7 +195,6 @@ function updateBackground(step = 1) {
 
   updatePlayerIcon(); // May detect a collision immediately.
   if (gameEnded) return;
-  checkHidingObjective();
   updateInteraction(image);
 }
 
@@ -246,23 +237,16 @@ function enterRoom(room) {
   let nextLocation = connections[currentLocation][directions[currentDirection]];
   if (nextLocation !== room || !isDoorEntry(currentLocation, room)) return;
   currentLocation = room;
-  visitedHidingRooms.add(roomOf(room));
   updateBackground();
 }
 
-// Hiding counts only after the enemy reaches a room he was lured into,
-// and the player is safely back outside. Called on player and enemy arrival.
-function checkHidingObjective() {
-  if (gameEnded || !doorsOpen || hasHidden || roomOf(currentLocation))
-    return false;
-  for (let room of distractedRooms) {
-    if (visitedHidingRooms.has(room)) {
-      hasHidden = true;
-      console.log("Hiding complete! The stairs are now unlocked.");
-      return true;
-    }
-  }
-  return false;
+function canEscape() {
+  return (
+    !gameEnded &&
+    doorsOpen &&
+    currentImage() === stairsImage &&
+    roomOf(enemyLocation) !== null
+  );
 }
 
 function updateInteraction(image) {
@@ -295,12 +279,12 @@ function updateInteraction(image) {
       message.textContent = "This isn't the way out! Try the stairs.";
     });
   } else if (image === stairsImage) {
-    if (doorsOpen && hasHidden) {
+    if (canEscape()) {
       showButton("Go down stairs", winGame);
     } else {
       message.textContent = !doorsOpen
         ? "Cancel your SmartPass first!"
-        : "Lure Daramola into a hiding room and escape first!";
+        : "Reach the stairs while Daramola is inside Regina or Dodson!";
     }
   }
 }

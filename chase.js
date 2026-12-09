@@ -8,7 +8,7 @@ var chaseTimer;
 var gameEnded = false;
 var overtime = false;
 var caughtUrl = "https://tri1606.github.io/Escape-room-3/Caught/";
-var winImage = "images/congratulations.png";
+var winImage = "images/bgimg/winImage.jpg";
 var loseImage = "images/bgimg/game_over.png";
 
 var mapPositions = {
@@ -87,16 +87,6 @@ function moveEnemy() {
     movementTime *= roomSlowdown;
   }
 
-  // Remember which room the player lured the enemy toward at the start
-  // of this step. The objective is not credited until actual arrival.
-  let targetRoom = roomOf(nextLocation);
-  let luredRoom =
-    targetRoom &&
-    targetRoom === roomOf(currentLocation) &&
-    visitedHidingRooms.has(targetRoom)
-      ? targetRoom
-      : null;
-
   let icon = document.getElementById("enemyIcon");
   icon.style.transitionDuration = movementTime + "ms";
   enemyDestination = nextLocation;
@@ -109,8 +99,7 @@ function moveEnemy() {
     enemyDestination = null;
     checkGameOver();
     if (gameEnded) return;
-    if (luredRoom) distractedRooms.add(luredRoom);
-    if (checkHidingObjective()) updateInteraction(currentImage());
+    if (currentImage() === stairsImage) updateInteraction(stairsImage);
     moveEnemy();
   }, movementTime);
 }
@@ -197,14 +186,7 @@ function gameOver() {
 
 function winGame() {
   // Guard against skipping objectives even if the function is called directly.
-  if (gameEnded || !doorsOpen || !hasHidden || currentImage() !== stairsImage)
-    return;
+  if (!canEscape()) return;
   finishGame();
   document.body.style.backgroundImage = "url('" + winImage + "')";
-  let message = document.getElementById("endingMessage");
-  if (message) {
-    message.textContent = "CONGRATULATIONS! You escaped Daramola!";
-    message.style.display = "block";
-  }
-  console.log("CONGRATULATIONS! You escaped Daramola!");
 }
