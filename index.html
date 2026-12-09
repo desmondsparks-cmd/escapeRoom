@@ -14,6 +14,13 @@
       class="chromebook clickable"
       onclick="chromeGo()"
     />
+    <div id="interactionUI">
+      <button id="interactButton" style="display: none">Interact</button>
+
+      <p id="interactionMessage"></p>
+    </div>
+
+    <h1 id="endingMessage" style="display: none"></h1>
     <div class="modal center-content" id="myModal">
       <span class="close" onclick="modalClose()">&times;</span>
       <h2>
@@ -27,9 +34,9 @@
     <div class="modal center-content" id="modalGo" style="display: none">
       <span class="close" onclick="modalCloseGo()">&times;</span>
       <h2>
-        Good job! You ended your SmartPass! Now go hide from Daramola in one of
-        the empty rooms (highlighted on the map) and go down the stairs while
-        he's distracted.
+        Good job! You ended your SmartPass! Now lure Daramola into one of the
+        empty rooms (highlighted on the map) and go down the stairs while he's
+        distracted.
       </h2>
     </div>
     <div class="modal center-content" id="timerEnd" style="display: none">

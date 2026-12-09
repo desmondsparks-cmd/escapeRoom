@@ -1,7 +1,15 @@
+// Player movement, map connections, and objectives.
 var currentLocation = "STL";
 var currentDirection = 0;
-var x = 0;
-var chrome = document.getElementById("book");
+var doorsOpen = false;
+var hasHidden = false;
+var visitedHidingRooms = new Set();
+var distractedRooms = new Set();
+var hidingRooms = ["REGE", "REGD", "DODE", "DODD"];
+var stairsImage = "images/bgimg/St7.png"; // Change if needed.
+var chromebook;
+var directions = ["north", "east", "south", "west"];
+
 var locations = {
   FWR: [
     "images/bgimg/Regina_E.png",
@@ -72,7 +80,6 @@ var locations = {
     "images/bgimg/REG5.png",
     "images/bgimg/REG6.png",
   ],
-
   DODE: [
     "images/bgimg/DOD1.png",
     "images/bgimg/DOD2.png",
@@ -88,90 +95,47 @@ var locations = {
 };
 
 var connections = {
-  FWR: {
-    north: "REGI",
-    east: "DOD",
-    south: "STR",
-    west: "FWL",
+  FWR: { north: "REGE", east: "DOD", south: "STR", west: "FWL" },
+  DOD: { north: "DODE", east: null, south: null, west: "FWR" },
+  FWL: { north: "FWN", east: "FWR", south: "FWS", west: null },
+  FWN: { north: null, east: null, south: "FWL", west: null },
+  FWS: { north: "FWL", east: null, south: "STL", west: null },
+  STL: { north: "FWS", east: "STR", south: "SOW", west: null },
+  STR: { north: "FWR", east: null, south: "JWL", west: "STL" },
+  JWL: { north: "STR", east: "JWR", south: null, west: "SOW" },
+  JWR: { north: "JWN", east: null, south: "FE", west: "JWL" },
+  JWN: { north: null, east: null, south: "JWR", west: null },
+  FE: { north: "JWR", east: null, south: null, west: null },
+  SOW: { north: "STL", east: "JWL", south: null, west: null },
+  // Both room interiors are assumed to extend north.
+  REGE: { north: "REGD", east: null, south: "FWR", west: null },
+  REGD: {
+    north: null,
+    east: "DODD",
+    south: "REGE",
+    west: null,
   },
 
-  DOD: {
+  DODE: { north: "DODD", east: null, south: "DOD", west: null },
+  DODD: {
     north: null,
     east: null,
-    south: null,
-    west: "FWR",
-  },
-
-  FWL: {
-    north: "FWN",
-    east: "FWR",
-    south: "FWS",
-    west: null,
-  },
-  FWN: {
-    north: null,
-    east: null,
-    south: "FWL",
-    west: null,
-  },
-
-  FWS: {
-    north: "FWL",
-    east: "CAR",
-    south: "STL",
-
-    west: "AND",
-  },
-
-  STL: {
-    north: "FWS",
-    east: "STR",
-    south: "SOW",
-    west: null,
-  },
-
-  STR: {
-    north: "FWR",
-    east: null,
-    south: "JWL",
-    west: "STL",
-  },
-
-  JWL: {
-    north: "STR",
-    east: "JWR",
-    south: null,
-    west: "SOW",
-  },
-
-  JWR: {
-    north: "JWN",
-    east: null,
-    south: "FE",
-    west: "JWL",
-  },
-
-  JWN: {
-    north: null,
-    east: null,
-    south: "JWR",
-    west: null,
-  },
-
-  FE: {
-    north: "JWR",
-    east: null,
-    south: null,
-    west: null,
-  },
-
-  SOW: {
-    north: "STL",
-    east: "JWL",
-    south: null,
-    west: null,
+    south: "DODE",
+    west: "REGD",
   },
 };
+
+// Group the entrance and deep locations as one room.
+function roomOf(location) {
+  if (location === "REGE" || location === "REGD") return "REG";
+  if (location === "DODE" || location === "DODD") return "DOD";
+  return null;
+}
+
+// Only entering from the hallway requires a button, not moving inside.
+function isDoorEntry(from, to) {
+  return (from === "FWR" && to === "REGE") || (from === "DOD" && to === "DODE");
+}
 
 function turnLeft() {
   if (gameEnded) return;
@@ -192,73 +156,55 @@ function moveBackward() {
 }
 
 function moveForward() {
-  const directions = ["north", "east", "south", "west"];
   if (gameEnded) return;
 
-  let direction = directions[currentDirection];
-  let nextLocation = connections[currentLocation][direction];
+  let nextLocation = connections[currentLocation][directions[currentDirection]];
 
-  if (nextLocation && locations[nextLocation]) {
-    currentLocation = nextLocation;
-    updateBackground(1);
+  if (!nextLocation || !locations[nextLocation]) return;
+  if (isDoorEntry(currentLocation, nextLocation)) return;
+
+  currentLocation = nextLocation;
+
+  // Register any hiding room the player enters
+  if (roomOf(currentLocation)) {
+    visitedHidingRooms.add(roomOf(currentLocation));
   }
+
+  updateBackground();
 }
-function updateBackground() {
-  const directions = ["north", "east", "south", "west"];
 
-  // Find the next available image
-  let imageIndex = currentDirection;
+function currentImage() {
+  return locations[currentLocation][currentDirection];
+}
 
+function updateBackground(step = 1) {
+  if (gameEnded) return;
+  // Skip missing views and keep the player's direction synchronized.
   for (let i = 0; i < 4; i++) {
-    if (locations[currentLocation][imageIndex] !== "") {
-      break;
-    }
-
-    imageIndex = (imageIndex + 1) % 4;
+    if (currentImage()) break;
+    currentDirection = (currentDirection + step + 4) % 4;
   }
+  let image = currentImage();
+  if (image) document.body.style.backgroundImage = "url('" + image + "')";
 
-  // Update the background using the available image
-  let image = locations[currentLocation][imageIndex];
+  chromebook.style.display =
+    image === "images/bgimg/FW7.png" && !doorsOpen ? "flex" : "none";
 
-  if (image !== "") {
-    document.body.style.backgroundImage = "url('" + image + "')";
-  }
-  if (image == "images/bgimg/FW7.png") {
-    chrome.style.display = "flex";
-    console.log("chromebook here");
-  } else {
-    chrome.style.display = "none";
-  }
-  // Check which directions have connections
-  var forward = directions[currentDirection];
-  var backward = directions[(currentDirection + 2) % 4];
-  var left = directions[(currentDirection + 3) % 4];
-  var right = directions[(currentDirection + 1) % 4];
+  let nextLocation = connections[currentLocation][directions[currentDirection]];
+  document.getElementById("upArrow").style.display =
+    nextLocation &&
+    locations[nextLocation] &&
+    !isDoorEntry(currentLocation, nextLocation)
+      ? "block"
+      : "none";
+  document.getElementById("downArrow").style.display = "block";
+  document.getElementById("leftArrow").style.display = "block";
+  document.getElementById("rightArrow").style.display = "block";
 
-  document.getElementById("upArrow").style.display = connections[
-    currentLocation
-  ][forward]
-    ? "block"
-    : "none";
-
-  document.getElementById("downArrow").style.display = connections[
-    currentLocation
-  ][backward]
-    ? "block"
-    : "none";
-
-  document.getElementById("leftArrow").style.display = connections[
-    currentLocation
-  ][left]
-    ? "block"
-    : "none";
-
-  document.getElementById("rightArrow").style.display = connections[
-    currentLocation
-  ][right]
-    ? "block"
-    : "none";
-  updatePlayerIcon();
+  updatePlayerIcon(); // May detect a collision immediately.
+  if (gameEnded) return;
+  checkHidingObjective();
+  updateInteraction(image);
 }
 
 function modalOpen() {
@@ -271,34 +217,110 @@ function modalClose() {
 }
 
 function chromeGo() {
-  chrome.style.display = "none";
+  if (gameEnded || doorsOpen || currentImage() !== "images/bgimg/FW7.png")
+    return;
+  chromebook.style.display = "none";
   document.getElementById("modalGo").style.display = "flex";
-  window.SmartPassTimer.stop();
+  window.SmartPassTimer?.stop();
+  doorOpen();
+}
+
+function doorOpen() {
+  if (gameEnded || doorsOpen) return;
+  doorsOpen = true;
+  document.getElementById("mapImage").src = "images/map_hl.png";
+  console.log("Regina and Dodson are now unlocked!");
+  updateBackground();
 }
 
 function modalCloseGo() {
   document.getElementById("modalGo").style.display = "none";
-  document.getElementById("mapImage").src = "images/map_hl.png";
+}
+
+function timerNo() {
+  document.getElementById("timerEnd").style.display = "none";
+}
+
+function enterRoom(room) {
+  if (gameEnded || !doorsOpen) return;
+  let nextLocation = connections[currentLocation][directions[currentDirection]];
+  if (nextLocation !== room || !isDoorEntry(currentLocation, room)) return;
+  currentLocation = room;
+  visitedHidingRooms.add(roomOf(room));
+  updateBackground();
+}
+
+// Hiding counts only after the enemy reaches a room he was lured into,
+// and the player is safely back outside. Called on player and enemy arrival.
+function checkHidingObjective() {
+  if (gameEnded || !doorsOpen || hasHidden || roomOf(currentLocation))
+    return false;
+  for (let room of distractedRooms) {
+    if (visitedHidingRooms.has(room)) {
+      hasHidden = true;
+      console.log("Hiding complete! The stairs are now unlocked.");
+      return true;
+    }
+  }
+  return false;
+}
+
+function updateInteraction(image) {
+  let button = document.getElementById("interactButton");
+  let message = document.getElementById("interactionMessage");
+  button.style.display = "none";
+  button.onclick = null;
+  message.textContent = "";
+  if (gameEnded) return;
+
+  function showButton(text, action) {
+    button.textContent = text;
+    button.onclick = () => {
+      if (!gameEnded) action();
+    };
+    button.style.display = "inline-block";
+  }
+
+  let nextLocation = connections[currentLocation][directions[currentDirection]];
+  if (doorsOpen && isDoorEntry(currentLocation, nextLocation)) {
+    showButton(nextLocation === "REGE" ? "Enter Regina" : "Enter Dodson", () =>
+      enterRoom(nextLocation)
+    );
+  } else if (image === "images/bgimg/FE1.png") {
+    showButton("Open exit", () => {
+      message.textContent = "It's locked! Find another way out.";
+    });
+  } else if (image === "images/bgimg/FW11.png") {
+    showButton("Open exit", () => {
+      message.textContent = "This isn't the way out! Try the stairs.";
+    });
+  } else if (image === stairsImage) {
+    if (doorsOpen && hasHidden) {
+      showButton("Go down stairs", winGame);
+    } else {
+      message.textContent = !doorsOpen
+        ? "Cancel your SmartPass first!"
+        : "Lure Daramola into a hiding room and escape first!";
+    }
+  }
 }
 
 function wasd() {
   document.addEventListener("keydown", (event) => {
     if (gameEnded) return;
-
     let key = event.key.toLowerCase();
-
-    if (key === "w") {
-      moveForward();
-    } else if (key === "a") {
-      turnLeft();
-    } else if (key === "s") {
-      moveBackward();
-    } else if (key === "d") {
-      turnRight();
-    }
+    if (key === "w") moveForward();
+    else if (key === "a") turnLeft();
+    else if (key === "s") moveBackward();
+    else if (key === "d") turnRight();
+    else return;
+    event.preventDefault();
   });
 }
+
 document.addEventListener("DOMContentLoaded", () => {
+  chromebook = document.getElementById("book");
   wasd();
+  updateMap();
   updateBackground();
 });
