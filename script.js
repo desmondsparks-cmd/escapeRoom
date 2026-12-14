@@ -170,7 +170,6 @@ function currentImage() {
 
 function updateBackground(step = 1) {
   if (gameEnded) return;
-  // Skip missing views and keep the player's direction synchronized.
   for (let i = 0; i < 4; i++) {
     if (currentImage()) break;
     currentDirection = (currentDirection + step + 4) % 4;
@@ -179,7 +178,7 @@ function updateBackground(step = 1) {
   if (image) document.body.style.backgroundImage = "url('" + image + "')";
 
   chromebook.style.display =
-    image === "images/bgimg/FW7.png" && !doorsOpen ? "flex" : "none";
+    image === "images/bgimg/FW7.png" && !doorsOpen ? "flex": "none";
 
   let nextLocation = connections[currentLocation][directions[currentDirection]];
   document.getElementById("upArrow").style.display =
@@ -192,7 +191,7 @@ function updateBackground(step = 1) {
   document.getElementById("leftArrow").style.display = "block";
   document.getElementById("rightArrow").style.display = "block";
 
-  updatePlayerIcon(); // May detect a collision immediately.
+  updatePlayerIcon();
   if (gameEnded) return;
   updateInteraction(image);
 }
