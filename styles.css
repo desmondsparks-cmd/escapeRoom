@@ -8,6 +8,7 @@ body {
   background-repeat: no-repeat; /* Do not repeat the image */
   background-size: cover;
   overflow: hidden;
+  
 }
 
 h2 {
@@ -63,8 +64,8 @@ p {
 .mrow {
   height: 50%;
   width: 100%;
+  box-sizing: border-box;
 }
-
 .rrow1 {
   height: 47%;
   width: 100%;
@@ -87,17 +88,22 @@ p {
 }
 .top-content {
   display: flex;
-  align-items: start;
+  align-items: flex-start;
   justify-content: center;
+  padding-top: 20px;
 }
+
 .btm-content {
   display: flex;
-  align-items: end;
+  align-items: flex-end;
   justify-content: center;
+  padding-bottom: 20px;
 }
 .arr {
-  max-height: 100px;
-  max-width: 100px;
+  width: 100px;
+  height: 100px;
+  object-fit: contain;
+  flex-shrink: 0;
 }
 .corner-content {
   display: flex;
@@ -105,17 +111,26 @@ p {
   justify-content: right;
 }
 .clickable {
-  transform: perspective(400px) rotateX(0deg) rotateY(0deg);
-  filter: brightness(92%);
-}
-.clickable:hover {
+  filter: none;
+  opacity: 1;
   cursor: pointer;
-  transform: perspective(400px) rotateX(4deg) rotateY(-4deg) scale(1.04);
-  filter: brightness(100%);
+
+  transition: scale 0.3s ease-in-out,
+    filter 0.3s ease-in-out,
+    opacity 0.3s ease-in-out;
 }
+
+.clickable:hover {
+  filter: drop-shadow(0 0 8px red)
+    drop-shadow(0 0 15px red);
+
+  scale: 1.1;
+}
+
 .clickable:active {
-  transform: perspective(400px) rotateX(0deg) rotateY(0deg) scale(0.97);
-  filter: brightness(95%);
+  scale: 1.05;
+  filter: none;
+  transition: scale 0.08s ease;
 }
 .purple {
   background-color: #523d64;
@@ -156,17 +171,16 @@ p {
 }
 
 #leftArrow {
-  transform: rotate(180deg);
+  rotate: 180deg;
 }
 
 #upArrow {
-  transform: rotate(270deg);
+  rotate: 270deg;
 }
 
 #downArrow {
-  transform: rotate(90deg);
+  rotate: 90deg;
 }
-
 #mapContainer {
   position: relative;
   width: 100%;
@@ -201,4 +215,73 @@ p {
   transition: left 0.4s, top 0.4s;
   width: 15%;
   height: 20%;
+}
+
+#interactionUI {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 90%;
+  max-width: 750px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+
+  z-index: 90;
+  pointer-events: none;
+}
+
+#interactButton {
+  background: #000000;
+  border: 1px solid #500000;
+  color: #eeeeee;
+
+  font-family: Arial, sans-serif;
+  font-size: 21px;
+  font-weight: normal;
+
+  padding: 18px 30px;
+  min-width: 220px;
+  max-width: 100%;
+  box-shadow: 0 0 12px rgba(150, 0, 0, 0.5);
+
+  cursor: pointer;
+  pointer-events: auto;
+
+  transition: transform 0.25s ease,
+    box-shadow 0.25s ease,
+    color 0.25s ease;
+}
+
+#interactButton:hover {
+  transform: scale(1.04);
+  box-shadow: 0 0 15px #8b0000;
+  color: #ffffff;
+}
+
+#interactButton:active {
+  transform: scale(0.98);
+}
+
+#interactionMessage {
+  color: #d32121;
+  font-family: Arial, sans-serif;
+  font-size: 20px;
+  font-weight: normal;
+  line-height: 1.5;
+
+  background: #000000;
+  border: 1px solid #500000;
+  padding: 15px 25px;
+  margin-top: 15px;
+
+  box-shadow: 0 0 12px rgba(150, 0, 0, 0.5);
+}
+
+#interactionMessage:empty {
+  display: none;
 }
