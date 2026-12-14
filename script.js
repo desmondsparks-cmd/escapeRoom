@@ -1,9 +1,9 @@
-// Player movement, map connections, and objectives.
+
 var currentLocation = "STL";
 var currentDirection = 0;
 var doorsOpen = false;
 var hidingRooms = ["REGE", "REGD", "DODE", "DODD"];
-var stairsImage = "images/bgimg/St7.png"; // Change if needed.
+var stairsImage = "images/bgimg/St5.png";
 var chromebook;
 var directions = ["north", "east", "south", "west"];
 
@@ -31,7 +31,7 @@ var locations = {
     "images/bgimg/FW8.png",
     "images/bgimg/FW9.png",
     "images/bgimg/St6.png",
-    "images/bgimg/FW7.png",
+    "images/bgimg/FW7_new.png",
   ],
   STL: [
     "images/bgimg/St5.png",
@@ -104,6 +104,7 @@ var connections = {
   JWN: { north: null, east: null, south: "JWR", west: null },
   FE: { north: "JWR", east: null, south: null, west: null },
   SOW: { north: "STL", east: "JWL", south: null, west: null },
+  // Both room interiors are assumed to extend north.
   REGE: { north: "REGD", east: null, south: "FWR", west: null },
   REGD: {
     north: null,
@@ -170,6 +171,7 @@ function currentImage() {
 
 function updateBackground(step = 1) {
   if (gameEnded) return;
+  // Skip missing views and keep the player's direction synchronized.
   for (let i = 0; i < 4; i++) {
     if (currentImage()) break;
     currentDirection = (currentDirection + step + 4) % 4;
@@ -178,7 +180,7 @@ function updateBackground(step = 1) {
   if (image) document.body.style.backgroundImage = "url('" + image + "')";
 
   chromebook.style.display =
-    image === "images/bgimg/FW7.png" && !doorsOpen ? "flex": "none";
+    image === "images/bgimg/FW7_new.png" && !doorsOpen ? "flex" : "none";
 
   let nextLocation = connections[currentLocation][directions[currentDirection]];
   document.getElementById("upArrow").style.display =
@@ -191,7 +193,7 @@ function updateBackground(step = 1) {
   document.getElementById("leftArrow").style.display = "block";
   document.getElementById("rightArrow").style.display = "block";
 
-  updatePlayerIcon();
+  updatePlayerIcon(); // May detect a collision immediately.
   if (gameEnded) return;
   updateInteraction(image);
 }
@@ -206,7 +208,7 @@ function modalClose() {
 }
 
 function chromeGo() {
-  if (gameEnded || doorsOpen || currentImage() !== "images/bgimg/FW7.png")
+  if (gameEnded || doorsOpen || currentImage() !== "images/bgimg/FW7_new.png")
     return;
   chromebook.style.display = "none";
   document.getElementById("modalGo").style.display = "flex";
@@ -218,7 +220,7 @@ function doorOpen() {
   if (gameEnded || doorsOpen) return;
   doorsOpen = true;
   document.getElementById("mapImage").src = "images/map_hl.png";
-  console.log("Regina and Dodson are now unlocked!");
+  console.log("Regina's and Dodson's rooms are now unlocked!");
   updateBackground();
 }
 
@@ -265,24 +267,22 @@ function updateInteraction(image) {
 
   let nextLocation = connections[currentLocation][directions[currentDirection]];
   if (doorsOpen && isDoorEntry(currentLocation, nextLocation)) {
-    showButton(nextLocation === "REGE" ? "Enter Regina" : "Enter Dodson", () =>
+    showButton(nextLocation === "REGE" ? "Enter Regina's Room" : "Enter Dodson's Room", () =>
       enterRoom(nextLocation)
     );
   } else if (image === "images/bgimg/FE1.png") {
     showButton("Open exit", () => {
-      message.textContent = "It's locked! Find another way out.";
+      message.textContent = "It's locked! From the outside... Find another way out.";
     });
   } else if (image === "images/bgimg/FW11.png") {
     showButton("Open exit", () => {
-      message.textContent = "This isn't the way out! Try the stairs.";
+      message.textContent = "This isn't the way out! Try the orange stairs.";
     });
   } else if (image === stairsImage) {
     if (canEscape()) {
       showButton("Go down stairs", winGame);
     } else {
-      message.textContent = !doorsOpen
-        ? "Cancel your SmartPass first!"
-        : "Reach the stairs while Daramola is inside Regina or Dodson!";
+      return
     }
   }
 }
