@@ -104,7 +104,6 @@ var connections = {
   JWN: { north: null, east: null, south: "JWR", west: null },
   FE: { north: "JWR", east: null, south: null, west: null },
   SOW: { north: "STL", east: "JWL", south: null, west: null },
-  // Both room interiors are assumed to extend north.
   REGE: { north: "REGD", east: null, south: "FWR", west: null },
   REGD: {
     north: null,
