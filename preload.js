@@ -27,7 +27,7 @@ preload(
   "images/bgimg/FW4.png",
   "images/bgimg/FW5.png",
   "images/bgimg/FW6.png",
-  "images/bgimg/FW7.png",
+  "images/bgimg/FW7_new.png",
   "images/bgimg/FW8.png",
   "images/bgimg/FW9.png",
   "images/bgimg/FW10.png",
