@@ -1,0 +1,1 @@
+Run around the school to find the computer to end your SmartPass. When it is active, the principal is looking to get you in trouble for not being where you said you were going to go. Don't let the timer run out, or the principal starts chasing you faster!
