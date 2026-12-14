@@ -49,5 +49,20 @@ preload(
   "images/bgimg/St3.png",
   "images/bgimg/St4.png",
   "images/bgimg/St5.png",
-  "images/bgimg/St6.png"
+  "images/bgimg/St6.png",
+  "images/bgimg/DOD1.png",
+  "images/bgimg/DOD2.png",
+  "images/bgimg/DOD3.png",
+  "images/bgimg/DOD4.png",
+  "images/bgimg/DOD5.png",
+  "images/bgimg/DOD6.png",
+  "images/bgimg/DOD7.png",
+  "images/bgimg/REG1.png",
+  "images/bgimg/REG2.png",
+  "images/bgimg/REG3.png",
+  "images/bgimg/REG4.png",
+  "images/bgimg/REG5.png",
+  "images/bgimg/REG6.png",
+  "images/bgimg/REG7.png",
+  "images/bgimg/winImage.jpg"
 );
